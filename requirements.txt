@@ -2,3 +2,4 @@ nltk>=3.8
 pytest>=7.0
 matplotlib>=3.7   # tuning charts for the report
 gradio>=4.0       # only for the Extra web demo (app.py)
+datasets>=2.13    # needed to download the corpus
