@@ -24,7 +24,16 @@ def perplexity(data: list[list[str]], prob_fn) -> float:
               log_sum += math.log(p); M += 1
       return math.exp(-log_sum / M)
     """
-    raise NotImplementedError("Person 4: perplexity")
+    log_sum, token_count = 0.0, 0
+    for sentence in data:
+        toks = pad(sentence)
+        for i in range(config.N - 1, len(toks)):
+            probability = prob_fn(toks[i], toks[i - config.N + 1:i])
+            if probability == 0:
+                return math.inf
+            log_sum += math.log(probability)
+            token_count += 1
+    return math.exp(-log_sum / token_count)
 
 
 def distribution_sum(prob_fn, context: list[str], vocab: set[str]) -> float:
@@ -33,7 +42,7 @@ def distribution_sum(prob_fn, context: list[str], vocab: set[str]) -> float:
     A real probability model gives 1.0. Use it in the report to show LM2 ≈ 1, LM1 > 1.
     TODO: one line.
     """
-    raise NotImplementedError("Person 4: distribution_sum")
+    return sum(prob_fn(word, context) for word in vocab)
 
 
 def zero_prob_rate(data: list[list[str]], prob_fn) -> float:
@@ -41,7 +50,15 @@ def zero_prob_rate(data: list[list[str]], prob_fn) -> float:
 
     TODO: same loop as perplexity, count p == 0.
     """
-    raise NotImplementedError("Person 4: zero_prob_rate")
+    zero_count, token_count = 0, 0
+    for sentence in data:
+        toks = pad(sentence)
+        for i in range(config.N - 1, len(toks)):
+            probability = prob_fn(toks[i], toks[i - config.N + 1:i])
+            if probability == 0:
+                zero_count += 1
+            token_count += 1
+    return zero_count / token_count
 
 
 # ---------------------------------------------------------------- ready-made (no TODO)
