@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/phath/Documents/year5/nlp/project/nlp-miniproject/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/phath/Documents/year5/nlp/project/nlp-miniproject
+configfile: pytest.ini
+plugins: huggingface_hub-2.8.0, anyio-4.16.0
+collecting ... collected 10 items
+
+tests/test_counts.py::test_counts_match_reference PASSED                 [ 10%]
+tests/test_counts.py::test_some_known_counts PASSED                      [ 20%]
+tests/test_lm1.py::test_p_lm1_and_order[the-context0-0.8571428571428571-4] PASSED [ 30%]
+tests/test_lm1.py::test_p_lm1_and_order[cat-context1-0.5-4] PASSED       [ 40%]
+tests/test_lm1.py::test_p_lm1_and_order[dog-context2-0.05555555555555555-1] PASSED [ 50%]
+tests/test_lm1.py::test_p_lm1_and_order[ate-context3-0.3333333333333333-2] PASSED [ 60%]
+tests/test_lm1.py::test_p_lm1_and_order[the-context4-1.0-3] PASSED       [ 70%]
+tests/test_lm1.py::test_unseen_word_gets_zero PASSED                     [ 80%]
+tests/test_lm1.py::test_lm1_is_not_a_distribution PASSED                 [ 90%]
+tests/test_lm1.py::test_make_lm1 PASSED                                  [100%]
+
+============================== 10 passed in 0.03s ==============================

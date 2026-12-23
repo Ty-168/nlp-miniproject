@@ -1,0 +1,36 @@
+=== 1. Toy counts (tests/test_counts.py values) ===
+  [PASS] V == 11  ->  V=11
+  [PASS] C(the cat sat on) == 2  ->  2
+  [PASS] C(cat sat on) == 3  ->  3
+  [PASS] C(sat on) == 5  ->  5
+  [PASS] C(dog) == 3  ->  3
+  [PASS] hist[()] == 54  ->  hist[()]=54
+  [PASS] hist[(<s>,<s>,<s>)] == 7  ->  7
+  [PASS] hist[(<s>,<s>)] == 7 (not 14)  ->  7
+  [PASS] C(<s>) == 0 (never predicted)  ->  0
+
+=== 2. Toy LM1 worked examples (tests/test_lm1.py values) ===
+  [PASS] P('the' | ['<s>', '<s>', '<s>']) = 0.8571, order 4  ->  got P=0.8571, order=4  (seen 4-gram)
+  [PASS] P('ate' | ['<s>', '<UNK>', 'dog']) = 0.3333, order 2  ->  got P=0.3333, order=2  (4/3-gram unseen -> bigram)
+  [PASS] P('the' | ['<UNK>', 'dog', 'ate']) = 1.0000, order 3  ->  got P=1.0000, order=3  (seen trigram)
+  [PASS] P('dog' | ['<s>', '<s>', '<UNK>']) = 0.0556, order 1  ->  got P=0.0556, order=1  (backs off to unigram)
+  [PASS] unseen word 'bird' -> P=0.0, order=0
+  [PASS] unsmoothed backoff sum over vocab > 1 (not a distribution)  ->  sum=2.2607
+  [PASS] make_lm1 wrapper gives same probability
+
+=== 3. Real data: WikiText-2 training set ===
+  [PASS] vocabulary size V == 10002  ->  V=10002
+  [PASS] train sentences == 66450  ->  sentences=66450
+  [PASS] train tokens == 1677016  ->  tokens=1677016
+  [PASS] hist[()] == total predicted tokens  ->  hist[()]=1743466, expected=1743466
+  [PASS] 1-gram counts total == hist[()]  ->  1-gram total=1743466, hist[()]=1743466
+  [PASS] 2-gram counts total == hist[()]  ->  2-gram total=1743466, hist[()]=1743466
+  [PASS] 3-gram counts total == hist[()]  ->  3-gram total=1743466, hist[()]=1743466
+  [PASS] 4-gram counts total == hist[()]  ->  4-gram total=1743466, hist[()]=1743466
+
+=== 4. Real data: LM1 sanity on test set (first 300 sentences) ===
+  [PASS] all probabilities in [0, 1]  ->  n=7832, min=6.6e-06, max=1
+  [PASS] all four backoff orders used  ->  order 1: 1022, order 2: 2635, order 3: 1978, order 4: 2197
+  [PASS] unseen word on real data -> 0.0
+
+ALL 27 PROOF CHECKS PASSED

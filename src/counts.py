@@ -66,4 +66,13 @@ def build_counts(train: list[list[str]], vocab: set[str]) -> NGramCounts:
                   hist[h] += 1
       return NGramCounts(ngram, hist, vocab)
     """
-    raise NotImplementedError("Person 2: build_counts")
+    ngram = Counter()
+    hist = Counter()
+    for sentence in train:
+        toks = pad(sentence)
+        for i in range(config.N - 1, len(toks)):
+            for n in range(1, config.N + 1):
+                h = tuple(toks[i - n + 1:i])
+                ngram[h + (toks[i],)] += 1
+                hist[h] += 1
+    return NGramCounts(ngram, hist, set(vocab))
