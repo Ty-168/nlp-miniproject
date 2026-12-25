@@ -16,19 +16,18 @@ from src.counts import NGramCounts, history
 def p_addk(word: str, h: tuple, counts: NGramCounts, k: float) -> float:
     """Add-k estimate of P(word | h). h is a tuple of 0..N-1 tokens (() = unigram).
 
-    TODO: return (counts.ngram[h + (word,)] + k) / (counts.hist[h] + k * counts.V)
-    Note: an unseen history gives C(h) = 0, so P = k / (k·V) = 1/V (uniform). That is fine.
+    An unseen history gives C(h) = 0, so P = k / (k * V) = 1 / V (uniform).
     """
-    raise NotImplementedError("Person 3: p_addk")
+    return (counts.ngram[h + (word,)] + k) / (counts.hist[h] + k * counts.V)
 
 
 def p_lm2(word: str, context: list[str], counts: NGramCounts,
           lambdas: tuple, k: float) -> float:
-    """P_LM2(word | context). lambdas = (λ1, λ2, λ3, λ4) for unigram ... 4-gram.
-
-    TODO: sum over n = 1..N of lambdas[n-1] * p_addk(word, history(context, n), counts, k)
-    """
-    raise NotImplementedError("Person 3: p_lm2")
+    """P_LM2(word | context). lambdas = (λ1, λ2, λ3, λ4) for unigram ... 4-gram."""
+    return sum(
+        lambdas[n - 1] * p_addk(word, history(context, n), counts, k)
+        for n in range(1, config.N + 1)
+    )
 
 
 # ---------------------------------------------------------------- ready-made (no TODO)
