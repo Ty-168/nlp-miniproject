@@ -19,13 +19,16 @@ SEED = 42                      # same shuffle and same generated text every run
 VOCAB_SIZE = 10_000            # keep the most frequent words of the TRAINING set (try other sizes!)
 
 # ---- LM2 tuning grid (person 3 may extend it)
-K_VALUES = [0.001, 0.01, 0.05, 0.1, 0.5, 1.0]
+K_VALUES = [0.00001, 0.00003, 0.0001, 0.001, 0.01, 0.1, 1.0]
 LAMBDA_SETS = [                # (λ1 unigram, λ2 bigram, λ3 trigram, λ4 4-gram), each sums to 1
     (0.25, 0.25, 0.25, 0.25),
     (0.1, 0.2, 0.3, 0.4),
     (0.05, 0.15, 0.3, 0.5),
     (0.1, 0.1, 0.3, 0.5),
     (0.4, 0.3, 0.2, 0.1),
+    (0.2, 0.4, 0.3, 0.1),      # more weight on the bigram: works best on WikiText-2
+    (0.2, 0.5, 0.2, 0.1),
+    (0.15, 0.55, 0.2, 0.1),
 ]
 
 # ---- generation

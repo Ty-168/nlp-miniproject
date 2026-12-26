@@ -21,7 +21,12 @@ def p_lm1(word: str, context: list[str], counts: NGramCounts) -> float:
           if counts.ngram[h + (word,)] > 0: return counts.ngram[h + (word,)] / counts.hist[h]
           return 0.0 if the word was never seen at all.
     """
-    raise NotImplementedError("Person 2: p_lm1")
+    for n in range(config.N, 0, -1):
+        h = history(context, n)
+        c = counts.ngram.get(h + (word,), 0)
+        if c > 0:
+            return c / counts.hist[h]
+    return 0.0
 
 
 def backoff_order(word: str, context: list[str], counts: NGramCounts) -> int:
@@ -29,7 +34,11 @@ def backoff_order(word: str, context: list[str], counts: NGramCounts) -> int:
 
     TODO: same loop as p_lm1, but return n instead of the probability.
     """
-    raise NotImplementedError("Person 2: backoff_order")
+    for n in range(config.N, 0, -1):
+        h = history(context, n)
+        if counts.ngram.get(h + (word,), 0) > 0:
+            return n
+    return 0
 
 
 # ---------------------------------------------------------------- ready-made (no TODO)

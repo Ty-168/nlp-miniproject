@@ -30,6 +30,30 @@ Every function you must write raises `NotImplementedError` and has a `TODO` in i
 **Everyone can start on day 1**: the tests use a tiny toy corpus (built in `tests/conftest.py`),
 so you do not need to wait for anyone else's code.
 
+## Person 2 — N-gram counts + LM1 (backoff)
+
+**Files I own:** `src/counts.py`, `src/lm1_backoff.py`, `tests/test_counts.py`, `tests/test_lm1.py`
+**Branch:** `p2-lm1-backoff` · **Report section:** 3 (N-gram counts and LM1)
+
+What I have to do:
+
+1. **`build_counts(train, vocab)` in `src/counts.py`**
+   - Pad each sentence with `<s>` × (N−1) and one `</s>` using the ready-made `pad()`.
+   - Count every 1-, 2-, 3- and 4-gram for each *predicted* token (positions `N-1 … len(toks)-1`, so `<s>` is never predicted).
+   - Count `hist[h]` for each history `h` (the n−1 previous tokens) separately from `ngram`, because padding makes `<s>`-heavy n-grams appear more often than they do as histories.
+   - Store the vocabulary (`V = len(vocab)`, already includes `<UNK>` and `</s>`) in `NGramCounts`. LM1 and LM2 both use these same counts.
+   - `NGramCounts.save()` / `load()` (ready-made) are used by `run_all.py`.
+
+2. **`p_lm1(word, context, counts)` in `src/lm1_backoff.py`**
+   - Unsmoothed backoff: try the longest n-gram first (n = 4, 3, 2, 1); return `C(h, word) / C(h)` for the first n where `C(h, word) > 0`, otherwise `0.0` for a completely unseen word.
+   - `backoff_order(word, context, counts)` runs the same loop and returns the order n used (0 = unseen); it is used in the report and demo.
+   - `make_lm1(counts)` is ready-made and turns LM1 into the shared `prob_fn(word, context)` for evaluation and generation.
+
+3. **Tests:** `pytest tests/test_counts.py tests/test_lm1.py -v` must pass on the toy corpus in
+   `tests/conftest.py` (no need to wait for other people's code).
+
+4. **Report (section 3):** write the backoff formula, an example where it backs off (e.g. the `ate` / `dog` cases in `tests/test_lm1.py`), and explain why unsmoothed backoff probabilities do **not** sum to 1.
+
 ## Project layout
 
 ```
@@ -38,6 +62,8 @@ ngram-lm-project/
 ├── requirements.txt
 ├── run_all.py               # runs the whole pipeline: data → counts → tune → evaluate → generate
 ├── app.py                   # Extra: Gradio web demo (person 5)
+├── scripts/
+│   └── download_data.py     # downloads the corpus into data/raw/
 ├── src/
 │   ├── config.py            # shared settings: N, split ratios, seed, vocab size, paths, grid
 │   ├── data_prep.py         # person 1
@@ -51,8 +77,8 @@ ngram-lm-project/
 ├── examples/
 │   └── mini_ngram_demo.py   # complete toy version of the whole project (reference)
 ├── data/
-│   ├── raw/                 # put the corpus here (not committed)
-│   └── processed/           # train/val/test after <UNK> (created by run_all.py, not committed)
+│   ├── raw/                 # corpus from scripts/download_data.py (not committed)
+│   └── processed/           # train/val/test after <UNK> (created by the data prep step, not committed)
 ├── models/                  # saved counts + best λ, k (created by run_all.py, not committed)
 ├── results/                 # tables, charts, generated text for the report
 └── report/
@@ -67,10 +93,55 @@ Needs Python 3.9 or newer.
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m nltk.downloader punkt punkt_tab
 ```
 
-Run the tests (all fail with `NotImplementedError` until the code is written):
+## Get the data
+
+Run these once, from the project folder, with `.venv` turned on. You can write and test your own
+part before doing this, because the tests use toy data.
+
+**Step 1. Download the corpus** (needs internet). This creates `data/raw/wikitext2.txt` (about 13 MB):
+
+```bash
+python scripts/download_data.py
+```
+
+A warning about `HF_TOKEN` is fine: the dataset is public, so no login is needed.
+
+**Step 2. Run the data preparation.** This splits the corpus 70/10/20, tokenizes it, builds the
+vocabulary, adds `<UNK>`, and saves everything in `data/processed/data.pkl`:
+
+```bash
+python -c "from src.data_prep import *; d = prepare(); save_processed(*d); print(describe(*d))"
+```
+
+You should see exactly these numbers. If not, check that you have the latest `main`:
+
+```
+vocabulary size V = 10002 (includes <UNK> and </s>)
+train:   66450 sentences,   1677016 tokens,  9.03% <UNK>
+val  :    9492 sentences,    239487 tokens,  9.49% <UNK>
+test :   18987 sentences,    479663 tokens,  9.49% <UNK>
+```
+
+**Step 3. Use the data in your code:**
+
+```python
+from src.data_prep import load_processed
+
+train, val, test, vocab = load_processed()
+```
+
+Run step 2 again if `VOCAB_SIZE`, `SEED` or the split ratios change in `src/config.py`.
+
+**Corpus source:** WikiText-2 raw (Merity et al., 2016), text from English Wikipedia, CC BY-SA licence.
+Hugging Face dataset [`Salesforce/wikitext`](https://huggingface.co/datasets/Salesforce/wikitext),
+config `wikitext-2-raw-v1`. We join its three parts and make our own 70/10/20 split. The text already
+has spaces around punctuation, so we tokenize with `split()`.
+
+## Run the project
+
+Run the tests (a part fails with `NotImplementedError` until its code is written):
 
 ```bash
 pytest                          # everything
@@ -80,7 +151,8 @@ pytest tests/test_lm1.py -v     # only your part
 Run the whole project when every part is done:
 
 ```bash
-python run_all.py
+python run_all.py --skip-data     # uses the data you already prepared
+python run_all.py                 # also runs the data preparation again
 ```
 
 ## Rules everyone follows (the "contract")
@@ -105,13 +177,13 @@ These keep our parts compatible. They are also written in `src/config.py`.
 - Commit small steps. Push, then open a pull request. One teammate reviews it before merging.
 - Run `pytest` before opening the pull request.
 - Do not commit the corpus, `data/processed/` or `models/`: they are big and can be rebuilt
-  (`.gitignore` already skips them). Write in this README where the corpus comes from.
+  (`.gitignore` already skips them). See "Get the data" for how to rebuild them.
 
 ## Timeline
 
 1. **Day 1 (everyone):** read this README and `examples/mini_ngram_demo.py`. Choose the corpus.
 2. **Week 1:** everyone makes their own tests pass on the toy data. Person 1 prepares the real corpus.
-3. **Week 2:** switch to the real data: `python run_all.py`. Person 3 tunes λ and k; persons 4 and 5
+3. **Week 2:** switch to the real data: `python run_all.py --skip-data`. Person 3 tunes λ and k; persons 4 and 5
    use the best values. Save tables, charts and example text in `results/`.
 4. **Last days:** write the report (`report/outline.md`) and practise the demo. Everyone should be
    able to explain the whole flow, not only their own part.

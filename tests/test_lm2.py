@@ -41,3 +41,27 @@ def test_lm2_sums_to_one_and_never_zero(lambdas, toy_counts, toy_vocab, contexts
 def test_make_lm2_checks_lambdas(toy_counts):
     with pytest.raises(AssertionError):
         make_lm2(toy_counts, (0.5, 0.5, 0.5, 0.5), 0.1)
+
+
+@pytest.mark.parametrize("bad_k", [0, -0.1])
+def test_make_lm2_checks_k(bad_k, toy_counts):
+    with pytest.raises(AssertionError):
+        make_lm2(toy_counts, (0.25, 0.25, 0.25, 0.25), bad_k)
+
+
+def test_make_lm2_matches_p_lm2(toy_counts):
+    lambdas, k = (0.1, 0.2, 0.3, 0.4), 0.5
+    fn = make_lm2(toy_counts, lambdas, k)
+    ctx = [B, B, "the"]
+    assert fn("cat", ctx) == pytest.approx(p_lm2("cat", ctx, toy_counts, lambdas, k))
+
+
+def test_p_lm2_one_hot_lambdas(toy_counts):
+    ctx = [B, B, "the"]
+    k = 0.25
+    assert p_lm2("cat", ctx, toy_counts, (1.0, 0.0, 0.0, 0.0), k) == pytest.approx(
+        p_addk("cat", (), toy_counts, k)
+    )
+    assert p_lm2("cat", ctx, toy_counts, (0.0, 0.0, 0.0, 1.0), k) == pytest.approx(
+        p_addk("cat", (B, B, "the"), toy_counts, k)
+    )
