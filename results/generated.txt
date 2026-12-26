@@ -1,0 +1,18 @@
+[LM1 (backoff)] prompt='' sample seed=1: after the screenplay and flanders canada for the arabic , while rich produced " boy i 've to this , ; just two innings .
+[LM1 (backoff)] prompt='' sample seed=2: unlike to
+[LM1 (backoff)] prompt='' greedy: the
+[LM2 (interp + add-k)] prompt='' sample seed=1: almost play refer it is heavily involved removing activists " song deeper licensed " farther regional car was the 12th-century .
+[LM2 (interp + add-k)] prompt='' sample seed=2: urania visits 1998 , the script kingdom and painted in red , illustrated by that year to leave for his 1911 ) at full load the gulf of harvard 's
+[LM2 (interp + add-k)] prompt='' greedy: the first time , and the first time , and the first time , and the first time , and the first time , and the first time , and
+[LM1 (backoff)] prompt='the' sample seed=1: the answers to rabaul , he its original routing . , there is one " as reached australia viaduct was
+[LM1 (backoff)] prompt='the' sample seed=2: the walls were also added that song is foundation international disaster relief camp , in my years start of season 2 , 1913 .
+[LM1 (backoff)] prompt='the' greedy: the
+[LM2 (interp + add-k)] prompt='the' sample seed=1: the bbc to use deadly force had operated outside and . notice family problems " fisheries metallic antimony was the 12th-century .
+[LM2 (interp + add-k)] prompt='the' sample seed=2: the video was .
+[LM2 (interp + add-k)] prompt='the' greedy: the first time , and the first time , and the first time , and the first time , and the first time , and the first time , and the
+[LM1 (backoff)] prompt='in the' sample seed=1: in the
+[LM1 (backoff)] prompt='in the' sample seed=2: in the wake up , after the release of green material is not bowl eligible 2010 lines — was issued by and a .
+[LM1 (backoff)] prompt='in the' greedy: in the early 20th century , and the
+[LM2 (interp + add-k)] prompt='in the' sample seed=1: in the as the school .
+[LM2 (interp + add-k)] prompt='in the' sample seed=2: in the voice version , a start over similar in produce meanwhile and attacked from relegation to write three hours devil , 1877 ) and food and tobacco money for condoms ,
+[LM2 (interp + add-k)] prompt='in the' greedy: in the first time , and the first time , and the first time , and the first time , and the first time , and the first time , and the

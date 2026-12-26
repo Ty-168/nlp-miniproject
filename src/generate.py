@@ -23,22 +23,27 @@ def next_word_distribution(prob_fn, context: list[str], vocab: set[str],
                            skip_unk: bool = True) -> dict:
     """{word: probability} over the vocabulary, normalized to sum to 1.
 
-    TODO:
-      - probs = {w: prob_fn(w, context) for w in vocab}
-      - if skip_unk: probs[UNK] = 0
-      - total = sum(probs.values()); if total == 0: return {config.EOS: 1.0}
-      - return {w: p / total for w, p in probs.items() if p > 0}
-    Tip: sort the words (sorted(vocab)) so sampling with a seed gives the same text every run.
+    <UNK> is left out by default, because "<UNK>" is not a word we want to print.
+    If no word is possible, the sentence simply ends: {</s>: 1.0}.
     """
-    raise NotImplementedError("Person 5: next_word_distribution")
+    probs = {}
+    for word in sorted(vocab):                 # fixed order, so a seed always gives the same text
+        if skip_unk and word == config.UNK:
+            continue
+        p = prob_fn(word, context)
+        if p > 0:
+            probs[word] = p
+
+    total = sum(probs.values())
+    if total == 0:
+        return {config.EOS: 1.0}
+    return {word: p / total for word, p in probs.items()}
 
 
 def top_k_next(prob_fn, context: list[str], vocab: set[str], k: int = 5) -> list:
-    """The k most likely next words: [(word, prob), ...], highest first. For the demo/report.
-
-    TODO: sort next_word_distribution(...) by probability.
-    """
-    raise NotImplementedError("Person 5: top_k_next")
+    """The k most likely next words: [(word, prob), ...], highest first. For the demo/report."""
+    dist = next_word_distribution(prob_fn, context, vocab)
+    return sorted(dist.items(), key=lambda pair: pair[1], reverse=True)[:k]
 
 
 def generate(prob_fn, vocab: set[str], prompt: list[str] | None = None,
@@ -49,10 +54,26 @@ def generate(prob_fn, vocab: set[str], prompt: list[str] | None = None,
     prompt: already tokenized and <UNK>-ed tokens (may be empty).
     method: "sample" (random.Random(seed).choices with the weights) or "greedy" (max probability).
     max_len: maximum number of NEW tokens.
-    TODO: see the loop at the top of this file. Context = last N-1 tokens of
-          [BOS]*(N-1) + prompt + generated so far.
     """
-    raise NotImplementedError("Person 5: generate")
+    if method not in ("sample", "greedy"):
+        raise ValueError(f"method must be 'sample' or 'greedy', not {method!r}")
+
+    rng = random.Random(seed)
+    prompt = list(prompt or [])
+    tokens = [config.BOS] * (config.N - 1) + prompt
+    new_words = []
+    while len(new_words) < max_len:
+        context = tokens[-(config.N - 1):]                     # the last 3 tokens
+        dist = next_word_distribution(prob_fn, context, vocab)
+        if method == "greedy":
+            word = max(dist, key=dist.get)
+        else:
+            word = rng.choices(list(dist), weights=list(dist.values()))[0]
+        if word == config.EOS:                                 # the model ends the sentence
+            break
+        tokens.append(word)
+        new_words.append(word)
+    return prompt + new_words
 
 
 # ---------------------------------------------------------------- ready-made (no TODO)

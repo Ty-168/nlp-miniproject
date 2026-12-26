@@ -18,7 +18,7 @@ from src.evaluate import distribution_sum, evaluate_models, zero_prob_rate
 from src.generate import generate_text
 from src.lm1_backoff import make_lm1
 from src.lm2_interp import make_lm2
-from src.tuning import grid_search, load_best, results_table, save_best
+from src.tuning import grid_search, load_best, plot_results, results_table, save_best
 
 
 def main():
@@ -48,7 +48,8 @@ def main():
         results, best = grid_search(val, counts)
         save_best(best)
         table = results_table(results)
-        (config.RESULTS_DIR / "tuning_table.md").write_text(table)
+        (config.RESULTS_DIR / "tuning_table.md").write_text(table, encoding="utf-8")
+        plot_results(results)              # results/tuning.png
         print(table)
         lambdas, k = best["lambdas"], best["k"]
     print(f"best: lambdas={lambdas}, k={k}")
@@ -65,7 +66,7 @@ def main():
         lines.append(f"| {name} | {pps[name]:.2f} | {zero_prob_rate(test, fn):.2%} | "
                      f"{distribution_sum(fn, start, vocab):.3f} |")
     print("\n".join(lines))
-    (config.RESULTS_DIR / "test_results.md").write_text("\n".join(lines))
+    (config.RESULTS_DIR / "test_results.md").write_text("\n".join(lines), encoding="utf-8")
 
     print("\n== 5. Part II: generated text (person 5)")
     out = []
@@ -73,9 +74,11 @@ def main():
         for name, fn in models.items():
             for seed in (1, 2):
                 text = generate_text(fn, vocab, prompt, seed=seed)
-                out.append(f"[{name}] prompt={prompt!r} seed={seed}: {text}")
+                out.append(f"[{name}] prompt={prompt!r} sample seed={seed}: {text}")
+            text = generate_text(fn, vocab, prompt, method="greedy")
+            out.append(f"[{name}] prompt={prompt!r} greedy: {text}")
     print("\n".join(out))
-    (config.RESULTS_DIR / "generated.txt").write_text("\n".join(out))
+    (config.RESULTS_DIR / "generated.txt").write_text("\n".join(out), encoding="utf-8")
 
 
 if __name__ == "__main__":
